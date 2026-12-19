@@ -14,6 +14,11 @@ jobs:
         with:
           python-version: "3.10"
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Descompactar projeto
         run: unzip -o projeto.zip
 
@@ -24,15 +29,18 @@ jobs:
           pip install --no-deps --target vendor fx-iqoption || pip install --no-deps --target vendor git+https://github.com/iqoptionapi/iqoptionapi.git
           ls vendor
 
+      - name: Instalar ferramentas de compilação
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev build-essential ccache
+          pip install --upgrade pip
+          pip install buildozer "cython<3.1" virtualenv setuptools
+
       - name: Compilar APK
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+        run: buildozer -v android debug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: RoboPaviosM5-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
