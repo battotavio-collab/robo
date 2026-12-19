@@ -1,0 +1,38 @@
+name: Gerar APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Descompactar projeto
+        run: unzip -o projeto.zip
+
+      - name: Baixar biblioteca da IQ Option (embutida no app)
+        run: |
+          mkdir -p vendor
+          pip install --no-deps --no-binary :all: --target vendor "websocket-client==0.56.0" simplejson || true
+          pip install --no-deps --target vendor fx-iqoption || pip install --no-deps --target vendor git+https://github.com/iqoptionapi/iqoptionapi.git
+          ls vendor
+
+      - name: Compilar APK
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboPaviosM5-apk
+          path: ${{ steps.buildozer.outputs.filename }}
