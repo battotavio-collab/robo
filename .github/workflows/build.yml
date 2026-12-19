@@ -22,6 +22,11 @@ jobs:
       - name: Descompactar projeto
         run: unzip -o projeto.zip
 
+      - name: Fixar versões compatíveis (Python 3.11 / Kivy 2.3.0)
+        run: |
+          grep -q "p4a.branch" buildozer.spec || sed -i '/^\[app\]/a p4a.branch = v2024.01.21' buildozer.spec
+          grep -n "p4a.branch" buildozer.spec
+
       - name: Baixar biblioteca da IQ Option (embutida no app)
         run: |
           mkdir -p vendor
